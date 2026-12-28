@@ -8,10 +8,6 @@ extends Node2D
 
 var all_pieces = [];
 
-#var possible_pieces = [
-#	preload("res://scenes/gem.tscn"),
-#];
-
 var gem = preload("res://scenes/gem.tscn")
 
 var possible_colours = [
@@ -21,13 +17,13 @@ var possible_colours = [
 	"water",
 ]
 
+var first_selected: Node2D = null
+
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	randomize();
 	all_pieces = make_2d_array();
 	spawn_pieces();
-	pass # Replace with function body.
-
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
@@ -47,10 +43,12 @@ func spawn_pieces():
 			var rand = floor(randi_range(0, possible_colours.size() - 1));
 			var loops = 0;
 			while match_at(x, y, possible_colours[rand]) && loops < 100:
-				rand = floor(randi_range(0, possible_colours.size()));
+				rand = floor(randi_range(0, possible_colours.size() - 1));
 				loops += 1;
 			
 			var piece = gem.instantiate();
+			piece.set_colour(possible_colours[rand]);
+			piece.connect("gem_selected", gem_selected)
 			# var piece = possible_pieces[rand].instance();
 			add_child(piece);
 			piece.position = grid_to_pixel(x, y)
@@ -69,10 +67,15 @@ func match_at(col, row, colour):
 
 func grid_to_pixel(column, row):
 	var new_x = x_start + offset * column;
-	var new_y = y_start + -offset * row;
+	var new_y = y_start + offset * row;
 	return Vector2(new_x, new_y);
 
 func pixel_to_grid(pixel_x, pixel_y):
 	var new_x = round((pixel_x - x_start) / offset);
-	var new_y = round((pixel_y - y_start) / -offset);
+	var new_y = round((pixel_y - y_start) / offset);
 	return Vector2(new_x, new_y);
+
+func gem_selected(gem: Node2D) -> void:
+	if(first_selected == null):
+		first_selected = gem
+		first_selected.is_selected = true

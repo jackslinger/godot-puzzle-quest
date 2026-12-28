@@ -1,8 +1,65 @@
-[gd_scene load_steps=2 format=3 uid="uid://1bipddju6o1q"]
+[gd_scene load_steps=10 format=3 uid="uid://1bipddju6o1q"]
 
 [ext_resource type="Script" path="res://scripts/gem.gd" id="1_laibi"]
+[ext_resource type="Texture2D" uid="uid://m6ewgd2wy668" path="res://assets/gems.png" id="2_xs6o2"]
+[ext_resource type="Texture2D" uid="uid://jvjgbmdimyuk" path="res://assets/highlight.png" id="3_kwaiy"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1qo1x"]
+atlas = ExtResource("2_xs6o2")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lruwi"]
+atlas = ExtResource("2_xs6o2")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tqd1f"]
+atlas = ExtResource("2_xs6o2")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w3rft"]
+atlas = ExtResource("2_xs6o2")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_r8ga6"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1qo1x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lruwi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tqd1f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w3rft")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qqu22"]
+size = Vector2(32, 32)
 
 [node name="gem" type="Node2D"]
 script = ExtResource("1_laibi")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_r8ga6")
+offset = Vector2(16, 16)
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+visible = false
+position = Vector2(16, 16)
+shape = SubResource("RectangleShape2D_qqu22")
+
+[node name="Selector" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("3_kwaiy")
+offset = Vector2(16, 16)
+
+[connection signal="input_event" from="Area2D" to="." method="_on_area_2d_input_event"]
