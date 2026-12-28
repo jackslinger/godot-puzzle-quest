@@ -17,7 +17,8 @@ var possible_colours = [
 	"water",
 ]
 
-var first_selected: Node2D = null
+var first_selected: Node2D = null;
+var allowing_input: bool = true;
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -76,6 +77,56 @@ func pixel_to_grid(pixel_x, pixel_y):
 	return Vector2(new_x, new_y);
 
 func gem_selected(gem: Node2D) -> void:
+	if allowing_input == false:
+		return;
+	
 	if(first_selected == null):
 		first_selected = gem
 		first_selected.is_selected = true
+	else:
+		var first_grid = pixel_to_grid(first_selected.position.x, first_selected.position.y);
+		var second_grid = pixel_to_grid(gem.position.x, gem.position.y);
+		if first_grid == second_grid:
+			# Deselect the gem if clicked again
+			first_selected = null
+			gem.is_selected = false
+		elif first_grid.x == second_grid.x && abs(first_grid.y - second_grid.y) == 1:
+			# Do a swap vertically
+			swap(first_selected, gem);
+			first_selected.is_selected = false;
+			first_selected = null;
+			pass
+		elif first_grid.y == second_grid.y && abs(first_grid.x - second_grid.x) == 1:
+			# Do a swap horizontally
+			swap(first_selected, gem);
+			first_selected.is_selected = false;
+			first_selected = null;
+			pass
+		else:
+			# Selected an invalid gem to swap with
+			first_selected.is_selected = false
+			first_selected = null
+
+func allow_input():
+	self.allowing_input = true;
+
+func swap(first: Node2D, second: Node2D):
+	self.allowing_input = false;
+	
+	var first_grid = pixel_to_grid(first.position.x, first.position.y)
+	var second_grid = pixel_to_grid(first.position.x, first.position.y)
+	
+	# Swap them over in the array
+	all_pieces[first_grid.x][first_grid.y] = second
+	all_pieces[second_grid.x][second_grid.y] = first
+	
+	# Tween them moving position
+	var time_taken = 0.5;
+	var new_first_pos = second.position;
+	var new_second_pos = first.position;
+	var first_tween = first.create_tween();
+	first_tween.tween_property(first, "position", new_first_pos, time_taken);
+	var second_tween = first.create_tween();
+	second_tween.tween_property(second, "position", new_second_pos, time_taken);
+	
+	second_tween.tween_callback(allow_input);
