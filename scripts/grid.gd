@@ -103,7 +103,14 @@ func gem_selected(gem: Node2D) -> void:
 			first_selected = null
 
 func finish_swap():
-	find_matches()
+	var matches = find_matches();
+	
+	for grid_pos in matches:
+		var gem = all_pieces[grid_pos[0]][grid_pos[1]];
+		#var rand = floor(randi_range(0, possible_colours.size() - 1));
+		#gem.set_colour(possible_colours[rand]);
+		gem.get_node("AnimatedSprite2D").visible = false;
+	
 	self.allowing_input = true;
 
 func swap(first: Node2D, second: Node2D):
