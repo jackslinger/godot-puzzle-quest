@@ -8,7 +8,7 @@ extends Node2D
 
 var all_pieces = [];
 
-var gem = preload("res://scenes/gem.tscn")
+var gem_scene = preload("res://scenes/gem.tscn")
 
 var possible_colours = [
 	"air",
@@ -38,6 +38,10 @@ func make_2d_array():
 			array[x].append(null);
 	return array
 
+func random_colour() -> String:
+	var rand = floor(randi_range(0, possible_colours.size() - 1));
+	return possible_colours[rand]
+
 func spawn_pieces():
 	for x in width:
 		for y in height:
@@ -47,12 +51,16 @@ func spawn_pieces():
 				rand = floor(randi_range(0, possible_colours.size() - 1));
 				loops += 1;
 			
-			var piece = gem.instantiate();
-			piece.set_colour(possible_colours[rand]);
-			piece.connect("gem_selected", gem_selected)
-			add_child(piece);
-			piece.position = grid_to_pixel(x, y)
-			all_pieces[x][y] = piece;
+			create_gem(possible_colours[rand], x, y);
+
+func create_gem(colour, x, y) -> Node2D:
+	var piece = gem_scene.instantiate();
+	piece.set_colour(colour);
+	piece.connect("gem_selected", gem_selected)
+	add_child(piece);
+	piece.position = grid_to_pixel(x, y)
+	all_pieces[x][y] = piece;
+	return piece;
 
 func match_at(col, row, colour):
 	if col > 1:
@@ -102,14 +110,10 @@ func gem_selected(gem: Node2D) -> void:
 			first_selected.is_selected = false
 			first_selected = null
 
-func finish_swap():
+func update_board():
 	var matches = find_matches();
-	
-	for grid_pos in matches:
-		var gem = all_pieces[grid_pos[0]][grid_pos[1]];
-		#var rand = floor(randi_range(0, possible_colours.size() - 1));
-		#gem.set_colour(possible_colours[rand]);
-		gem.get_node("AnimatedSprite2D").visible = false;
+	remove_matches(matches);
+	replenish_board();
 	
 	self.allowing_input = true;
 
@@ -132,7 +136,7 @@ func swap(first: Node2D, second: Node2D):
 	var second_tween = first.create_tween();
 	second_tween.tween_property(second, "position", new_second_pos, time_taken);
 	
-	second_tween.tween_callback(finish_swap);
+	second_tween.tween_callback(update_board);
 	
 func find_matches() -> Array[Vector2i]:
 	var matched_tiles: Array[Vector2i] = []
@@ -185,3 +189,30 @@ func find_matches() -> Array[Vector2i]:
 						matched_tiles.append(Vector2i(col, row+i))
 			row += match_length # move past the checked sequence	
 	return matched_tiles
+
+func remove_matches(matches):
+	for grid_pos in matches:
+		var gem = all_pieces[grid_pos[0]][grid_pos[1]];
+		gem.queue_free();
+		all_pieces[grid_pos[0]][grid_pos[1]] = null;
+
+func replenish_board():
+	for x in range(0, all_pieces.size()):
+		var col = all_pieces[x];
+		var empty_slots = []
+
+		for y in range(all_pieces.size(), -1, -1):
+			if col[y] == null:
+				empty_slots.push_back(y);
+			else:
+				if empty_slots.size() > 0:
+					if y < (all_pieces.size() - 1):
+						var move_to = empty_slots.pop_front();
+						var gem = col[y];
+						col[move_to] = gem;
+						gem.position = grid_to_pixel(x, move_to);
+						empty_slots.push_back(y);
+	
+		for y in empty_slots:
+			create_gem(random_colour(), x, y);
+	pass;

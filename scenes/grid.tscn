@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://u7lc43g0hwo5"]
+[gd_scene format=3 uid="uid://u7lc43g0hwo5"]
 
-[ext_resource type="Script" path="res://scripts/grid.gd" id="1_xhck7"]
+[ext_resource type="Script" uid="uid://dwshi3euqhdaw" path="res://scripts/grid.gd" id="1_xhck7"]
 
-[node name="Grid" type="Node2D"]
+[node name="Grid" type="Node2D" unique_id=883745693]
 script = ExtResource("1_xhck7")
 width = 6
 height = 8
